@@ -21,9 +21,7 @@ public final class Constants {
         public static final int ELEVATOR_MOTOR_LEFT_ID = 0; // Placeholder value
         public static final int ELEVATOR_MOTOR_RIGHT_ID = 1; // Placeholder value
 
-        public static final double ELEVATOR_UP_LEFT = 10; // Placeholder value
-        public static final double ELEVATOR_UP_RIGHT = -10; // Placeholder value
-        public static final double ELEVATOR_DOWN_LEFT = 0; // Placeholder value
-        public static final double ELEVATOR_DOWN_RIGHT = 0; // Placeholder value
+        public static final double ELEVATOR_UP = 10; // Placeholder value
+        public static final double ELEVATOR_DOWN = 0; // Placeholder value
     }
 }

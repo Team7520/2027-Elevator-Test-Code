@@ -2,11 +2,8 @@ package first.robot.subsystems;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 
-import java.io.Console;
-
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.CoastOut;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.PositionDutyCycle;
 import com.ctre.phoenix6.controls.PositionVoltage;
@@ -14,8 +11,6 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
-import org.wpilib.command2.InstantCommand;
-import org.wpilib.command2.SequentialCommandGroup;
 import org.wpilib.command2.SubsystemBase;
 
 import first.robot.Constants.ElevatorConstants;
@@ -28,11 +23,11 @@ public class ElevatorSubsystem extends SubsystemBase {
     private final PositionVoltage positionRequest = new PositionVoltage(0);
 
     public ElevatorSubsystem() {
-        elevatorMotorLeft = new TalonFX(ElevatorConstants.ELEVATOR_MOTOR_LEFT_ID, CANBus.roboRIO());
-        elevatorMotorRight = new TalonFX(ElevatorConstants.ELEVATOR_MOTOR_RIGHT_ID, CANBus.roboRIO());
+        elevatorMotorLeft = new TalonFX(ElevatorConstants.ELEVATOR_MOTOR_LEFT_ID, new CANBus("rio"));
+        elevatorMotorRight = new TalonFX(ElevatorConstants.ELEVATOR_MOTOR_RIGHT_ID, new CANBus("rio"));
 
         TalonFXConfiguration elevatorConfig = new TalonFXConfiguration();
-        elevatorConfig.Slot0.kP = 0; // placeholder value
+        elevatorConfig.Slot0.kP = 4; // placeholder value
         elevatorConfig.Slot0.kI = 0; // placeholder value
         elevatorConfig.Slot0.kD = 0; // placeholder value
         elevatorConfig.CurrentLimits.StatorCurrentLimitEnable = true;
@@ -46,7 +41,7 @@ public class ElevatorSubsystem extends SubsystemBase {
         elevatorMotorRight.configNeutralMode(NeutralModeValue.Brake);
     }
 
-    // Elevator Up/Down functions
+    // Elevator Up/Down methods
 
     public void runElevator(double speed) {
       elevatorMotorLeft.setControl(duty.withOutput(speed));
@@ -54,62 +49,55 @@ public class ElevatorSubsystem extends SubsystemBase {
     }
 
     public void elevatorUp() {
-      elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_UP_LEFT).withEnableFOC(true));
-      elevatorMotorRight.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_UP_RIGHT).withEnableFOC(true));
+        elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_UP).withEnableFOC(true));
+        elevatorMotorRight.setControl(pos.withPosition(-ElevatorConstants.ELEVATOR_UP).withEnableFOC(true));
     }
 
     public void elevatorUpWithSpeed(double speed) {
-        elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_UP_LEFT).withVelocity(speed).withEnableFOC(true));
-        elevatorMotorRight.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_UP_RIGHT).withVelocity(speed).withEnableFOC(true));
-        // setBrakeMode();
-        stopElevator();
+        elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_UP).withVelocity(speed).withEnableFOC(true));
+        elevatorMotorRight.setControl(pos.withPosition(-ElevatorConstants.ELEVATOR_UP).withVelocity(-speed).withEnableFOC(true));
     }
 
-        public void elevatorDown() {
-      elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_DOWN_LEFT).withEnableFOC(true));
-      elevatorMotorRight.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_DOWN_RIGHT).withEnableFOC(true));
+    public void elevatorDown() {
+        elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_DOWN).withEnableFOC(true));
+        elevatorMotorRight.setControl(pos.withPosition(-ElevatorConstants.ELEVATOR_DOWN).withEnableFOC(true));
     }
 
     public void elevatorDownWithSpeed(double speed) {
-        elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_DOWN_LEFT).withVelocity(speed).withEnableFOC(true));
-        elevatorMotorRight.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_DOWN_RIGHT).withVelocity(speed).withEnableFOC(true));
-        // setBrakeMode();
-        stopElevator();
+        elevatorMotorLeft.setControl(pos.withPosition(ElevatorConstants.ELEVATOR_DOWN).withVelocity(speed).withEnableFOC(true));
+        elevatorMotorRight.setControl(pos.withPosition(-ElevatorConstants.ELEVATOR_DOWN).withVelocity(-speed).withEnableFOC(true));
     }
-    
-    public boolean atTarget(double positionLeft, double positionRight) {
+
+    public boolean atTarget(double position) {
         double currentLeft = elevatorMotorLeft.getPosition().getValueAsDouble();
         double currentRight = elevatorMotorRight.getPosition().getValueAsDouble();
-        double errorLeft = Math.abs(positionLeft - currentLeft);
-        double errorRight = Math.abs(positionRight - currentRight);
+
+        double errorLeft = Math.abs(position - currentLeft);
+        double errorRight = Math.abs(-position - currentRight);
+        
         return errorLeft < 0.1 || errorRight < 0.1;
     }
 
+    // Commands
+
     public Command runElevatorUp() {
-        return Commands.run(() -> elevatorUp()).until(() -> atTarget(ElevatorConstants.ELEVATOR_UP_LEFT, ElevatorConstants.ELEVATOR_UP_RIGHT));
-        // .finallyDo(() -> setNeutral());
+        return Commands.run(() -> elevatorUp(), this).until(() -> atTarget(ElevatorConstants.ELEVATOR_UP)).finallyDo(() -> stopElevator());
     }
 
     public Command runElevatorDown() {
-        return Commands.run(() -> elevatorDown()).until(() -> atTarget(ElevatorConstants.ELEVATOR_DOWN_LEFT, ElevatorConstants.ELEVATOR_DOWN_RIGHT));
-    }
-
-    public void resetElevatorUp() {
-        elevatorMotorLeft.setControl(duty.withOutput(0));
-        elevatorMotorRight.setControl(duty.withOutput(0));
-        elevatorMotorLeft.setPosition(ElevatorConstants.ELEVATOR_UP_LEFT);
-        elevatorMotorRight.setPosition(ElevatorConstants.ELEVATOR_UP_RIGHT);
-    }
-
-    public void resetElevatorDown() {
-        elevatorMotorLeft.setControl(duty.withOutput(0));
-        elevatorMotorRight.setControl(duty.withOutput(0));
-        elevatorMotorLeft.setPosition(ElevatorConstants.ELEVATOR_DOWN_LEFT);
-        elevatorMotorRight.setPosition(ElevatorConstants.ELEVATOR_DOWN_RIGHT);
+        return Commands.run(() -> elevatorDown(), this).until(() -> atTarget(ElevatorConstants.ELEVATOR_DOWN)).finallyDo(() -> stopElevator());
     }
 
     public Command slowElevatorDown() {
-        return Commands.runOnce(() -> elevatorDownWithSpeed(0.05)).until(() -> atTarget(ElevatorConstants.ELEVATOR_DOWN_LEFT, ElevatorConstants.ELEVATOR_DOWN_RIGHT));
+        return Commands.run(() -> elevatorDownWithSpeed(0.05), this).until(() -> atTarget(ElevatorConstants.ELEVATOR_DOWN)).finallyDo(() -> stopElevator());
+    }
+    
+    public Command resetElevatorUp() {
+        return Commands.runOnce(() -> resetElevatorPosition(ElevatorConstants.ELEVATOR_UP, -ElevatorConstants.ELEVATOR_UP), this);
+    }
+
+    public Command resetElevatorDown() {
+        return Commands.runOnce(() -> resetElevatorPosition(ElevatorConstants.ELEVATOR_DOWN, -ElevatorConstants.ELEVATOR_DOWN), this);
     }
 
     // Other functions

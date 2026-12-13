@@ -5,10 +5,10 @@
 package first.robot;
 
 import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import org.wpilib.command2.button.CommandGamepad;
 import org.wpilib.command2.button.Trigger;
 import first.robot.Constants.OperatorConstants;
-import first.robot.commands.Autos;
 import first.robot.commands.ExampleCommand;
 import first.robot.subsystems.ElevatorSubsystem;
 
@@ -52,8 +52,13 @@ public class RobotContainer {
    *
    * @return the command to run in autonomous
    */
-  public Command getAutonomousCommand() {
-    // An example command will be run in autonomous
-    return Autos.exampleAuto(exampleSubsystem);
-  }
+    public Command getAutonomousCommand() {
+        // Command selectedAuto = autoChooser.getSelected();
+        // if (selectedAuto == null) {
+        //     return Commands.none();
+        // }
+
+        // return selectedAuto;
+        return Commands.none();
+    }
 }
