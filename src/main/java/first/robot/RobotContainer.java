@@ -10,7 +10,7 @@ import org.wpilib.command2.button.Trigger;
 import first.robot.Constants.OperatorConstants;
 import first.robot.commands.Autos;
 import first.robot.commands.ExampleCommand;
-import first.robot.subsystems.ExampleSubsystem;
+import first.robot.subsystems.ElevatorSubsystem;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -20,7 +20,7 @@ import first.robot.subsystems.ExampleSubsystem;
  */
 public class RobotContainer {
   // The robot's subsystems and commands are defined here...
-  private final ExampleSubsystem exampleSubsystem = new ExampleSubsystem();
+  private final ElevatorSubsystem exampleSubsystem = new ElevatorSubsystem();
 
   private final CommandGamepad driverController =
       new CommandGamepad(OperatorConstants.DRIVER_CONTROLLER_PORT);

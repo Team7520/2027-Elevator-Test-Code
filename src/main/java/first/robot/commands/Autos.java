@@ -6,11 +6,11 @@ package first.robot.commands;
 
 import org.wpilib.command2.Command;
 import org.wpilib.command2.Commands;
-import first.robot.subsystems.ExampleSubsystem;
+import first.robot.subsystems.ElevatorSubsystem;
 
 public final class Autos {
   /** Example static factory for an autonomous command. */
-  public static Command exampleAuto(ExampleSubsystem subsystem) {
+  public static Command exampleAuto(ElevatorSubsystem subsystem) {
     return Commands.sequence(subsystem.exampleMethodCommand(), new ExampleCommand(subsystem));
   }
 
